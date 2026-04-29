@@ -20,20 +20,104 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Enums
 enum UserRole {
   EMPLOYEE
   APPROVER
 }
 
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum LineItemCategory {
+  TRAVEL
+  MEALS
+  LODGING
+  SUPPLIES
+  OTHER
+}
+
+enum AuditEventType {
+  CREATED
+  UPDATED
+  SUBMITTED
+  APPROVED
+  REJECTED
+  PAID
+}
+
+// Model
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String   @map("password_hash")
-  role         UserRole
+  id          String   @id @default(cuid())
+  email       String   @unique
+  password    String   @map("password") // hasheado con bcrypt
+  role        UserRole
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  reports     ExpenseReport[] @relation("submitter")
+  decisions   ExpenseReport[] @relation("decider")
+  auditEvents AuditEvent[]
+
+  @@map("users")
+}
+
+model ExpenseReport {
+  id            String        @id @default(cuid())
+  title         String
+  status        ReportStatus  @default(DRAFT)
+  submittedAt   DateTime?     @map("submitted_at")
+  decidedAt     DateTime?     @map("decided_at")
+  decisionNote  String?       @map("decision_note")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  @@map("users")
+  submitterId   String        @map("submitter_id")
+  submitter     User          @relation("submitter", fields: [submitterId], references: [id])
+
+  decidedById   String?       @map("decided_by_id")
+  decidedBy     User?         @relation("decider", fields: [decidedById], references: [id])
+
+  lineItems     ExpenseLineItem[]
+  auditEvents   AuditEvent[]
+
+  @@index([status])           // hot lookup para approvers
+  @@index([submitterId])      // hot lookup para employees
+
+  @@map("expense_reports")
+}
+
+model ExpenseLineItem {
+  id          String              @id @default(cuid())
+  category    LineItemCategory
+  description String
+  amount      Decimal             @db.Decimal(10, 2)  // NUNCA Float
+  incurredOn  DateTime  @map("incurred_on") @db.Date 
+
+  reportId    String              @map("report_id")
+  report      ExpenseReport       @relation(fields: [reportId], references: [id])
+
+  @@map("expense_line_items")
+}
+
+model AuditEvent {
+  id          String          @id @default(cuid())
+  eventType   AuditEventType  @map("event_type")
+  payload     Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  reportId    String          @map("report_id")
+  report      ExpenseReport   @relation(fields: [reportId], references: [id])
+
+  actorId     String          @map("actor_id")
+  actor       User            @relation(fields: [actorId], references: [id])
+
+  @@map("audit_events") 
 }
 
 // TODO(candidate): add ExpenseReport, ExpenseLineItem, AuditEvent, and the

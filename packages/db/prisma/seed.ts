@@ -5,21 +5,19 @@
 // something to render on first load.
 
 import { PrismaClient, UserRole } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main(): Promise<void> {
-  // TODO(candidate): replace this with a real password hash via the same
-  // hashing function your auth service uses (bcrypt / argon2). Plaintext
-  // passwords here would be an auto-fail.
-  const placeholderHash = 'REPLACE_ME_WITH_A_REAL_HASH';
+  const password = await bcrypt.hash('password123', 10);
 
   await prisma.user.upsert({
     where: { email: 'employee@clearpay.test' },
     update: {},
     create: {
       email: 'employee@clearpay.test',
-      passwordHash: placeholderHash,
+      password,
       role: UserRole.EMPLOYEE,
     },
   });
@@ -29,7 +27,7 @@ async function main(): Promise<void> {
     update: {},
     create: {
       email: 'approver@clearpay.test',
-      passwordHash: placeholderHash,
+      password,
       role: UserRole.APPROVER,
     },
   });
