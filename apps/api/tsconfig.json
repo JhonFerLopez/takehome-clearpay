@@ -28,7 +28,11 @@
     "incremental": true,
 
     "outDir": "./dist",
-    "baseUrl": "./"
+    "baseUrl": "./",
+    "paths": {
+      "@shared/*": ["./src/shared/*"],
+      "@prisma/*": ["./src/prisma/*"],
+    }
   },
   "include": ["src/**/*", "test/**/*"],
   "exclude": ["node_modules", "dist"]
