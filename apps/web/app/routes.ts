@@ -1,6 +1,11 @@
-import { type RouteConfig, index } from '@react-router/dev/routes';
+import { type RouteConfig, index, route } from '@react-router/dev/routes';
 
 export default [
   index('routes/_index.tsx'),
-  // TODO(candidate): add /sign-in, /sign-up, /reports, /reports/new, /reports/:id
+  route('sign-in', 'routes/sign-in.tsx'),
+  route('sign-up', 'routes/sign-up.tsx'),
+  route('sign-out', 'routes/sign-out.tsx'),
+  route('reports', 'routes/reports/index.tsx'),
+  route('reports/new', 'routes/reports/new.tsx'),
+  route('reports/:id', 'routes/reports/$id.tsx'),
 ] satisfies RouteConfig;
