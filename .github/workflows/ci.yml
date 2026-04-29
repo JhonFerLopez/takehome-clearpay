@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: clearpay
+          POSTGRES_PASSWORD: clearpay
+          POSTGRES_DB: clearpay
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U clearpay"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://clearpay:clearpay@localhost:5433/clearpay?schema=public
+      SESSION_SECRET: ci-only-not-secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm db:generate
+
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test

@@ -1,0 +1,43 @@
+// ClearPay — Prisma schema
+//
+// This file is intentionally minimal. Only `User` is stubbed so you can see
+// the conventions we use:
+//   - PascalCase model names, snake_case columns via `@map`
+//   - Enums defined inline in this file
+//   - Indexes on hot lookup columns
+//   - `Decimal` for money — never `Float`
+//
+// You will add `ExpenseReport`, `ExpenseLineItem`, `AuditEvent`, and the
+// `ReportStatus` / `LineItemCategory` / `AuditEventType` enums.
+// See SPEC.md for the full shape.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  EMPLOYEE
+  APPROVER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+// TODO(candidate): add ExpenseReport, ExpenseLineItem, AuditEvent, and the
+// associated enums. Remember:
+//   - amounts are `Decimal` with explicit precision/scale
+//   - index `status` and `submitter_id` on ExpenseReport
+//   - AuditEvent is append-only — no soft delete, no updates
