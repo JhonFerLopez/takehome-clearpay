@@ -42,6 +42,7 @@ export class AuthController {
       new SignInCommand(dto.email, dto.password),
     );
     req.session.userId = user.id;
+    req.session.userRole = user.role;
     return { id: user.id, email: user.email, role: user.role };
   }
 
