@@ -17,6 +17,7 @@ import { SignInCommand } from '../../application/commands/sign-in/sign-in.comman
 import { GetMeQuery } from '../../application/queries/get-me/get-me.query';
 import { AuthGuard } from '@shared/guards/auth.guard';
 import { UserEntity } from '../../domain/entities/user.entity';
+import { UserResponseDto } from '../../application/dtos/user-response.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -27,7 +28,7 @@ export class AuthController {
 
   @Post('sign-up')
   @HttpCode(HttpStatus.CREATED)
-  async signUp(@Body() dto: SignUpDto) {
+  async signUp(@Body() dto: SignUpDto): Promise<UserResponseDto> {
     const user = await this.commandBus.execute<SignUpCommand, UserEntity>(
       new SignUpCommand(dto.email, dto.password, dto.role),
     );
@@ -36,7 +37,7 @@ export class AuthController {
 
   @Post('sign-in')
   @HttpCode(HttpStatus.OK)
-  async signIn(@Body() dto: SignInDto, @Req() req: Request) {
+  async signIn(@Body() dto: SignInDto, @Req() req: Request): Promise<UserResponseDto> {
     const user = await this.commandBus.execute<SignInCommand, UserEntity>(
       new SignInCommand(dto.email, dto.password),
     );
@@ -55,7 +56,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(AuthGuard)
-  async me(@Req() req: Request) {
+  async me(@Req() req: Request): Promise<UserResponseDto> {
     const user = await this.queryBus.execute<GetMeQuery, UserEntity>(
       new GetMeQuery(req.session.userId!),
     );
